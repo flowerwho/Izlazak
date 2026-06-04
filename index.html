@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<title>😄 Pitanje</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(135deg,#ffdde1,#ee9ca7);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+
+.card{
+    background:white;
+    padding:40px;
+    border-radius:20px;
+    width:450px;
+    max-width:90%;
+    text-align:center;
+    position:relative;
+}
+
+button{
+    padding:12px 25px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+#yes{background:#4CAF50;color:white;transition:0.2s;}
+#no{background:#f44336;color:white;position:absolute;transition:0.2s;}
+
+.buttons{height:120px;position:relative;}
+
+.form{display:none;}
+.final{display:none;}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="card">
+
+<!-- PITANJE -->
+<div id="question">
+<h1>Da li želiš da izađeš sa mnom na piće? 🍻</h1>
+
+<div class="buttons">
+<button id="yes">DA 😊</button>
+<button id="no">NE 😅</button>
+</div>
+</div>
+
+<!-- FORMA -->
+<div id="form" class="form">
+<h2>Super 😄</h2>
+
+<input type="date" id="date"><br><br>
+<input type="time" id="time"><br><br>
+
+<button onclick="finish()">Potvrdi</button>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="final">
+<h2>Vidimo se! 🍻</h2>
+
+<p id="result"></p>
+
+<p>Pošalji mi potvrdu 😄</p>
+
+<a id="wa" target="_blank">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/WhatsApp_icon.png"
+         width="60">
+</a>
+
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+   DA dugme raste
+========================= */
+let yes = document.getElementById("yes");
+let yesScale = 1;
+
+setInterval(() => {
+    yesScale += 0.003;
+    yes.style.transform = `scale(${yesScale})`;
+}, 200);
+
+
+/* =========================
+   NE dugme: beži + smanjuje se
+========================= */
+const no = document.getElementById("no");
+
+let noScale = 1;
+
+function moveNo(){
+    const maxX = window.innerWidth - 120;
+    const maxY = window.innerHeight - 80;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    no.style.position = "fixed";
+    no.style.left = x + "px";
+    no.style.top = y + "px";
+}
+
+/* PC */
+no.addEventListener("mouseover", moveNo);
+
+/* touch */
+no.addEventListener("touchstart", function(e){
+    e.preventDefault();
+    moveNo();
+});
+
+/* stalno beži */
+setInterval(moveNo, 700);
+
+/* smanjuje se */
+setInterval(() => {
+    noScale -= 0.01;
+    if(noScale < 0.35) noScale = 0.35;
+    no.style.transform = `scale(${noScale})`;
+}, 400);
+
+
+/* =========================
+   DA klik
+========================= */
+yes.addEventListener("click", () => {
+    document.getElementById("question").style.display = "none";
+    document.getElementById("form").style.display = "block";
+    startConfetti();
+});
+
+
+/* =========================
+   KRAJ + WHATSAPP
+========================= */
+function finish(){
+
+    const date = document.getElementById("date").value;
+    const time = document.getElementById("time").value;
+
+    document.getElementById("form").style.display = "none";
+    document.getElementById("final").style.display = "block";
+
+    document.getElementById("result").innerText =
+        `📅 ${date} ⏰ ${time}`;
+
+    const phone = "3816XXXXXXX";
+
+    const msg = encodeURIComponent(
+        `Hej 😄 potvrđujem:
+Datum: ${date}
+Vreme: ${time}`
+    );
+
+    document.getElementById("wa").href =
+        "https://wa.me/" + phone + "?text=" + msg;
+}
+
+
+/* =========================
+   KONFETE
+========================= */
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let pieces = [];
+
+function startConfetti(){
+    for(let i=0;i<130;i++){
+        pieces.push({
+            x: Math.random()*canvas.width,
+            y: Math.random()*canvas.height,
+            r: Math.random()*6+2
+        });
+    }
+    animate();
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle = "#fff";
+
+    pieces.forEach(p=>{
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+
+        p.y += 2;
+        if(p.y > canvas.height) p.y = 0;
+    });
+
+    requestAnimationFrame(animate);
+}
+
+</script>
+
+</body>
+</html>
